@@ -36,13 +36,13 @@ This `build` pseudo-method is actually treated very differently to all the other
 rooftop! {
     struct Counter: () {
         fn build(
-            count = (0): i32,
+            count: i32 = 0,
         ) {}
     }
 }
 ```
 
-Again, the parameter *almost* looks like valid Rust syntax except now there's a default value. Note that this default value **must** be wrapped in parenthesis.
+Again, the parameter *almost* looks like valid Rust syntax except now there's a default value.
 
 Now that we have our state we must move onto the UI. Perhaps a good layout for the UI would be:
 ```
@@ -60,7 +60,7 @@ Great, but before we can turn this into code we need to inspect the layout struc
 rooftop! {
     struct Counter: () {
         fn build(
-            count = (0): i32,
+            count: i32 = 0,
         ) {
             VStack(): vertical_stack {
                 // TODO: Add label, increment button and decrement button.
@@ -93,7 +93,7 @@ The braces at the end only apply to layout widgets. Inside those braces is where
 rooftop! {
     struct Counter: () {
         fn build(
-            count = (0): i32,
+            count: i32 = 0,
         ) {
             VStack(): vertical_stack {
                 Label(): count_label,
@@ -111,7 +111,7 @@ Starting off, let's give the label some text. We would normally do this `text="S
 rooftop! {
     struct Counter: () {
         fn build(
-            count = (0): i32,
+            count: i32 = 0,
         ) {
             VStack(): vertical_stack {
                 Label(
@@ -134,7 +134,7 @@ Filling the rest of the build arguments is straight-forward;
 rooftop! {
     struct Counter: () {
         fn build(
-            count = (0): i32,
+            count: i32 = 0,
         ) {
             VStack(): vertical_stack {
                 Label(
@@ -153,7 +153,7 @@ Next on the to-do list is handling button events. The syntax for this is wonderf
 rooftop! {
     struct Counter: () {
         fn build(
-            count = (0): i32,
+            count: i32 = 0,
         ) {
             VStack(): vertical_stack {
                 Label(
@@ -278,7 +278,7 @@ enum CounterEvent {
 rooftop! {
     struct Counter: CounterEvent {
         fn build(
-            count = (0): i32,
+            count: i32 = 0,
         ) {
             VStack(): vertical_stack {
                 Label(
