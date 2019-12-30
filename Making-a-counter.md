@@ -20,7 +20,7 @@ rooftop! {
 
 This *almost* looks right, except that the struct seems to be inheriting from `()`. In reality we're providing the default event type. Expanding on this, for things to work in the `rooftop!` context we must have a *default event queue*, the corresponding trait aptly named `DefaultEventQueue`. So here we're simply declaring what the event type of the event queue is, in this scenario `RcEventQueue<()>`.
 
-Now the next obvious step is to declare some fields, but in the case of `rooftop!` that would be invalid. Everything inside this struct should only consist of some very specific methods. Now keep in mind that these aren't actually methods, I only call them that because they roughly follow the Rust method syntax, instead I'll start calling them pseudo-methods.
+Now the next obvious step is to declare some fields, but in the case of `rooftop!` that would be invalid. Everything inside this struct should only consist of some very specific methods. Now keep in mind that these aren't actually methods, they're only being called methods because they roughly follow the Rust method syntax, instead we'll start calling them pseudo-methods.
 
 The most important pseudo-method is `build()`, so let's implement it in our struct;
 ```rust
@@ -55,7 +55,7 @@ Count: ?
 ╰───────────────╯
 ```
 
-Great, but before we can turn this into code we need to consider the layout (even if it may seem obvious). Notice how everything is *stacked* on top of each other *vertically*. This kind of layout is know as a *vertical stack*, or a `VStack` in code;
+Great, but before we can turn this into code we need to inspect the layout structure (even if it may seem obvious). Notice how everything is *stacked* on top of each other *vertically*. This kind of layout is know as a *vertical stack*, or a `VStack` in code;
 ```rust
 rooftop! {
     struct Counter: () {
@@ -70,7 +70,7 @@ rooftop! {
 }
 ```
 
-At this point we've veered far from regular Rust syntax and now there's no compiler to play nice and save you from my janky, oversensitive, intolerant wannabe SwiftUI macro.
+At this point we've veered far from regular Rust syntax and now there's no compiler to play nice and save you from this janky, oversensitive, intolerant wannabe SwiftUI macro.
 
 The syntax here is quite clear however:
 ```rust
@@ -105,8 +105,8 @@ rooftop! {
 }
 ```
 
-We've declared our widgets but to be quite frank, these don't do or show anything at all.
-Starting off, let's give the label some text. We would normally do this `text="Some Text"` but I'm going to change it a bit, and I'll tell you why afterwards.
+We've declared our widgets, but to be quite frank these don't do or show anything at all.
+Starting off, let's give the label some text. We would normally do this `text="Some Text"` but we're going to change it a bit, and you'll see why afterwards.
 ```rust
 rooftop! {
     struct Counter: () {
@@ -125,11 +125,11 @@ rooftop! {
 }
 ```
 
-In the UI frameworks I mentioned above (Flutter, etc), they all have a function like our `build` function, except that they would call this function every single time a widget needs to visually update. Reui does things differently though. These widgets we're declaring inside `build` are persistent which means as long as our `Counter` is alive then these widgets are alive. The difference between this approach and the "non-persistent" approach is that data binding is now explicit. In Flutter, for example, you wouldn't have to care about binding like we do here because every time the state changes Flutter is going to create a new set of children using the new state (except it tries to optimize it using "diffing" distinctly less performant than the Reui approach).
+In the UI frameworks mentioned above (Flutter, etc), they all have a function like our `build` function, except that they would call this function every single time a widget needs to visually update. Reui does things differently though. These widgets we're declaring inside `build` are persistent which means as long as our `Counter` is alive then these widgets are alive. The difference between this approach and the "non-persistent" approach is that data binding is now explicit. In Flutter, for example, you wouldn't have to care about binding like we do here because every time the state changes Flutter is going to create a new set of children using the new state (except it tries to optimize it using "diffing" which is distinctly less performant than the Reui approach).
 
-So what does this have to do with anything? Well if you look at how we pass the label the text you can see that the value is wrapped in `bind()`, and inside said `bind()` we access the state by accessing fields of some variable named `bind`. Now the macro will make sure that every time `bind.count` changes we're going to update the value of `text`.
+So what does this have to do with anything? Well if you look at how we pass the `text` parameter to the label you can see that the value is wrapped in `bind()` inside of which we access the state by accessing fields of some variable named `bind`. The macro will now make sure that every time `bind.count` changes the value of `text` is also updated.
 
-Filling the rest of the build arguments is simple;
+Filling the rest of the build arguments is straight-forward;
 ```rust
 rooftop! {
     struct Counter: () {
@@ -148,7 +148,7 @@ rooftop! {
 }
 ```
 
-Next on the to-do list is handling button events. I'm proud of the syntax for this because it's wonderfully simple;
+Next on the to-do list is handling button events. The syntax for this is wonderfully simple;
 ```rust
 rooftop! {
     struct Counter: () {
@@ -173,7 +173,7 @@ rooftop! {
 }
 ```
 
-I mean, it's really self-explanatory. The only thing that might seem off is `widget.data`. The gist of it is this; the unenforced standard of widgets is where you have two types; the pure data form of a widget and the actual widget class. The actual widget class stores the pure data form as a field plus extra boilerplate which is required for a widget. As for why we use `widget` instead of `self`; underneath a closure is being created which takes the actual widget type as a parameter and Rust won't let me call the parameter `self`.
+It's quite self-explanatory. The only thing that might seem off is `widget.data`. The gist of it is this; the unenforced standard of widgets is where you have two types; the pure data form of a widget and the actual widget class. The actual widget class stores the pure data form as a field plus extra boilerplate which is required for a widget. As for why we use `widget` instead of `self`; underneath a closure is being created which takes the actual widget type as a parameter and Rust doesn't allow naming the parameter `self`.
 
 This is a perfectly working counter widget now! Let's get it running in a window using the `app` and `default-themes` features;
 ```rust
@@ -194,7 +194,7 @@ fn main() {
 }
 ```
 
-And we're done! But just for fun what if we wanted to start counting from 5 instead of 0? Well we *could* change the default value of `count` but we can also do it when constructing an instance of `Counter`. Therefore instead of
+And we're done (kinda). Just for fun what if we wanted to start counting from 5 instead of 0? Well we *could* change the default value of `count` but we can also do it when constructing an instance of `Counter`. Therefore instead of
 ```rust
 // ...
         |u_aux, g_aux, theme| {
@@ -216,8 +216,8 @@ We'll write
 // ...
 ```
 
-If we launch we'll see that we have a working counter but the user-facing API isn't quite correct.
-Perhaps someone is using our `Counter` widget in their own widget and they want to know when the counter is incremented or decremented. Let's fix this.
+If we run our app we'll see that we have a working counter, but the user-facing API isn't quite correct.
+What if someone is using our `Counter` widget in their own widget and they want to know when the counter is incremented or decremented? Let's fix this.
 
 Recall that `rooftop!` allows us to specify an event type; this means we need to create our own event type;
 ```rust
@@ -227,7 +227,7 @@ enum CounterEvent {
 }
 ```
 
-This is almost an event type, we just need to implement the `Event` trait for it, but worry not because I have created a derive macro for this exact purpose;
+This is almost an acceptable event type, we just need to implement the cumbersome `Event` trait for it, but worry not because Reui has a derive macro for this exact purpose;
 ```rust
 #[derive(PipelineEvent, Debug, Clone, Copy, PartialEq, Eq, Hash)] // PipelineEvent only requires that Clone be implemented but it's a good idea to exhaustively implement traits on user-facing types.
 enum CounterEvent {
