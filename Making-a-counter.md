@@ -252,7 +252,7 @@ Now that we have our event type we must modify our struct;
 rooftop! {
     struct Counter: CounterEvent {
 ```
-And now we must event these events as appropriate:
+And now we must emit these events as appropriate:
 ```rust
                     @press {
                         widget.data.count += 1;
