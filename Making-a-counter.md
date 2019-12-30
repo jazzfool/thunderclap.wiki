@@ -1,7 +1,5 @@
 Possibly one of the most boring things in terms of UI demos, but I hope to make it interesting! This should also make for an excellent demonstration of the `rooftop!` macro.
 
-## Rooftops
-
 `rooftop!` is named "rooftop" because that's pretty much what it is; a birds-eye view of a widget. If you've ever used Flutter, SwiftUI or React then the syntax should be easy to understand. If you haven't then it's still easy anyway.
 
 Let's start!
@@ -82,7 +80,7 @@ Widget(parameters...): name {}
 `Widget` must resolve to a type and `parameters...` are essentially arguments to `build()` which means that even at this point it is now totally valid to go and do something like
 ```rust
 rooftop! {
-    struct BobLoblaw: () {
+    struct FooBarJazz: () {
         fn build() {
             Counter(count=3),
         }
@@ -90,4 +88,251 @@ rooftop! {
 }
 ```
 
-The braces at the end only apply to layout widgets. Inside those braces is where we can put children of the layout.
+The braces at the end only apply to layout widgets. Inside those braces is where we can put children of the layout, which is what we're going to do now.
+```rust
+rooftop! {
+    struct Counter: () {
+        fn build(
+            count = (0): i32,
+        ) {
+            VStack(): vertical_stack {
+                Label(): count_label,
+                Button(): increment_btn,
+                Button(): decrement_btn,
+            }
+        }
+    }
+}
+```
+
+We've declared our widgets but to be quite frank, these don't do or show anything at all.
+Starting off, let's give the label some text. We would normally do this `text="Some Text"` but I'm going to change it a bit, and I'll tell you why afterwards.
+```rust
+rooftop! {
+    struct Counter: () {
+        fn build(
+            count = (0): i32,
+        ) {
+            VStack(): vertical_stack {
+                Label(
+                    text = bind( format!("Count: {}", bind.count).into() ),
+                ): count_label,
+                Button(): increment_btn,
+                Button(): decrement_btn,
+            }
+        }
+    }
+}
+```
+
+In the UI frameworks I mentioned above (Flutter, etc), they all have a function like our `build` function, except that they would call this function every single time a widget needs to visually update. Reui does things differently though. These widgets we're declaring inside `build` are persistent which means as long as our `Counter` is alive then these widgets are alive. The difference between this approach and the "non-persistent" approach is that data binding is now explicit. In Flutter, for example, you wouldn't have to care about binding like we do here because every time the state changes Flutter is going to create a new set of children using the new state (except it tries to optimize it using "diffing" distinctly less performant than the Reui approach).
+
+So what does this have to do with anything? Well if you look at how we pass the label the text you can see that the value is wrapped in `bind()`, and inside said `bind()` we access the state by accessing fields of some variable named `bind`. Now the macro will make sure that every time `bind.count` changes we're going to update the value of `text`.
+
+Filling the rest of the build arguments is simple;
+```rust
+rooftop! {
+    struct Counter: () {
+        fn build(
+            count = (0): i32,
+        ) {
+            VStack(): vertical_stack {
+                Label(
+                    text = bind( format!("Count: {}", bind.count).into() ),
+                ): count_label,
+                Button(text = "Increment"): increment_btn, // TODO: handle button press
+                Button(text = "Decrement"): decrement_btn,
+            }
+        }
+    }
+}
+```
+
+Next on the to-do list is handling button events. I'm proud of the syntax for this because it's wonderfully simple;
+```rust
+rooftop! {
+    struct Counter: () {
+        fn build(
+            count = (0): i32,
+        ) {
+            VStack(): vertical_stack {
+                Label(
+                    text = bind( format!("Count: {}", bind.count).into() ),
+                ): count_label,
+                Button(text = "Increment"): increment_btn
+                    @press {
+                        widget.data.count += 1;
+                    },
+                Button(text = "Decrement"): decrement_btn
+                    @press {
+                        widget.data.count -= 1;
+                    },
+            }
+        }
+    }
+}
+```
+
+I mean, it's really self-explanatory. The only thing that might seem off is `widget.data`. The gist of it is this; the unenforced standard of widgets is where you have two types; the pure data form of a widget and the actual widget class. The actual widget class stores the pure data form as a field plus extra boilerplate which is required for a widget. As for why we use `widget` instead of `self`; underneath a closure is being created which takes the actual widget type as a parameter and Rust won't let me call the parameter `self`.
+
+This is a perfectly working counter widget now! Let's get it running in a window using the `app` and `default-themes` features;
+```rust
+fn main() {
+    let app = app::create(
+        |_, display| Primer::new(display).unwrap(), // This closure creates the theme
+        |u_aux, g_aux, theme| { // And this one creates the root widget
+            Counter {
+                ..Counter::from_theme(theme)
+            }.construct(theme, u_aux, g_aux)
+        },
+        app::AppOptions {
+            name: "Counter App",
+            ..Default::default()
+        },
+    ).unwrap();
+    app.start(|_| None);
+}
+```
+
+And we're done! But just for fun what if we wanted to start counting from 5 instead of 0? Well we *could* change the default value of `count` but we can also do it when constructing an instance of `Counter`. Therefore instead of
+```rust
+// ...
+        |u_aux, g_aux, theme| {
+            Counter {
+                ..Counter::from_theme(theme)
+            }.construct(theme, u_aux, g_aux)
+        },
+// ...
+```
+We'll write
+```rust
+// ...
+        |u_aux, g_aux, theme| {
+            Counter {
+                count: 5, // Added this line
+                ..Counter::from_theme(theme)
+            }.construct(theme, u_aux, g_aux)
+        },
+// ...
+```
+
+If we launch we'll see that we have a working counter but the user-facing API isn't quite correct.
+Perhaps someone is using our `Counter` widget in their own widget and they want to know when the counter is incremented or decremented. Let's fix this.
+
+Recall that `rooftop!` allows us to specify an event type; this means we need to create our own event type;
+```rust
+enum CounterEvent {
+    Increment(i32),
+    Decrement(i32),
+}
+```
+
+This is almost an event type, we just need to implement the `Event` trait for it, but worry not because I have created a derive macro for this exact purpose;
+```rust
+#[derive(PipelineEvent, Debug, Clone, Copy, PartialEq, Eq, Hash)] // PipelineEvent only requires that Clone be implemented but it's a good idea to exhaustively implement traits on user-facing types.
+enum CounterEvent {
+    #[event_key(increment)]
+    Increment(i32),
+    #[event_key(decrement)]
+    Decrement(i32),
+}
+```
+
+`event_key` is just a "tag" for the possible variants of our event. Remember how we handled the button `press` event? Well from that we can infer that the button event looks most conservatively like this:
+```rust
+#[derive(PipelineEvent, Clone)]
+enum ButtonEvent {
+    #[event_key(press)]
+    SomeUnknownVariant(...), // we can't infer variant name as that isn't enforced to follow the event key.
+}
+```
+
+Now that we have our event type we must modify our struct;
+```rust
+rooftop! {
+    struct Counter: CounterEvent {
+```
+And now we must event these events as appropriate:
+```rust
+                    @press {
+                        widget.data.count += 1;
+                        widget.event_queue.emit_owned(CounterEvent::Increment(widget.data.count));
+                    },
+
+                    @press {
+                        widget.data.count -= 1;
+                        widget.event_queue.emit_owned(CounterEvent::Decrement(widget.data.count));
+                    },
+```
+
+We're finished! Although this all may seem like a lot, it's under 50 lines in total;
+```rust
+#[derive(PipelineEvent, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+enum CounterEvent {
+    #[event_key(increment)]
+    Increment(i32),
+    #[event_key(decrement)]
+    Decrement(i32),
+}
+
+rooftop! {
+    struct Counter: CounterEvent {
+        fn build(
+            count = (0): i32,
+        ) {
+            VStack(): vertical_stack {
+                Label(
+                    text = bind( format!("Count: {}", bind.count).into() ),
+                ): count_label,
+                Button(text = "Increment"): increment_btn
+                    @press {
+                        widget.data.count += 1;
+                        widget.event_queue.emit_owned(CounterEvent::Increment(widget.data.count));
+                    },
+                Button(text = "Decrement"): decrement_btn
+                    @press {
+                        widget.data.count -= 1;
+                        widget.event_queue.emit_owned(CounterEvent::Decrement(widget.data.count));
+                    },
+            }
+        }
+    }
+}
+
+fn main() {
+    let app = app::create(
+        |_, display| Primer::new(display).unwrap(), // This closure creates the theme
+        |u_aux, g_aux, theme| { // And this one creates the root widget
+            Counter {
+                count: 5,
+                ..Counter::from_theme(theme)
+            }.construct(theme, u_aux, g_aux)
+        },
+        app::AppOptions {
+            name: "Counter App",
+            ..Default::default()
+        },
+    ).unwrap();
+    app.start(|_| None);
+}
+```
+
+Now if someone wants to reuse our counter widget, then they can do so;
+```rust
+rooftop! {
+    struct CounterSpy: () {
+        fn build() {
+            VStack(): vertical_stack {
+                Label(text = "Await further instructions agent.".to_string().into()): label,
+                Counter(count = 47): counter
+                    @increment {
+                        println!("Increment detected; count is now {}", event.0);
+                    }
+                    @decrement {
+                        println!("Decrement detected; count is now {}", event.0);
+                    },
+            }
+        }
+    }
+}
+```
