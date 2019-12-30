@@ -301,8 +301,8 @@ rooftop! {
 
 fn main() {
     let app = app::create(
-        |_, display| Primer::new(display).unwrap(), // This closure creates the theme
-        |u_aux, g_aux, theme| { // And this one creates the root widget
+        |_, display| Primer::new(display).unwrap(),
+        |u_aux, g_aux, theme| {
             Counter {
                 count: 5,
                 ..Counter::from_theme(theme)
