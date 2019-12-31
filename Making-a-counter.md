@@ -68,11 +68,9 @@ rooftop! {
         }
     }
 }
-```
+``
 
-At this point we've veered far from regular Rust syntax and now there's no compiler to play nice and save you from this janky, oversensitive, intolerant wannabe SwiftUI macro.
-
-The syntax here is quite clear however:
+The syntax here quite clear cut:
 ```rust
 Widget(parameters...) as name {}
 ```
