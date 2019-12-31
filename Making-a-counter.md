@@ -68,7 +68,7 @@ rooftop! {
         }
     }
 }
-``
+```
 
 The syntax here quite clear cut:
 ```rust
