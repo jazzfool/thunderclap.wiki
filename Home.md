@@ -1,1 +1,1 @@
-Reui wiki where I hope to put some resources for usage and contributing.
+Wiki where I hope to put some resources for usage and contributing.
