@@ -1,14 +1,14 @@
 This is an overview of the Rooftop syntax in it's entirety.
 
 ## Template Overview
-Essentially the Rooftop syntax in `macro_rules` form.
+Essentially the Rooftop syntax in `macro_rules` form even though it's a `proc-macro`.
 ```rust
 rooftop! {
     struct $name: $event {
         fn build(
             $($var: $type = $default),*
         ) {
-            $widget($($property = $value),*) $(as $widget_var)?
+            $widget($($property = $(bind <open_parenthesis>)? $value $(<close_parenthesis>)?),*) $(as $widget_var)?
                 $($(@$event_key { $event_body })*) $({ $(child_widget),* })?,
         }
 
