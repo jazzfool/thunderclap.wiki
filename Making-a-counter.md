@@ -62,7 +62,7 @@ rooftop! {
         fn build(
             count: i32 = 0,
         ) {
-            VStack(): vertical_stack {
+            VStack() {
                 // TODO: Add label, increment button and decrement button.
             }
         }
@@ -74,8 +74,10 @@ At this point we've veered far from regular Rust syntax and now there's no compi
 
 The syntax here is quite clear however:
 ```rust
-Widget(parameters...): name {}
+Widget(parameters...) as name {}
 ```
+
+`as name` is actually optional. If you don't need to access a widget past build time then you can omit `as name` and the macro will generate a variable name for you (in the form of `unnamed_widget_1`, `unnamed_widget_2` vice versa).
 
 `Widget` must resolve to a type and `parameters...` are essentially arguments to `build()` which means that even at this point it is now totally valid to go and do something like
 ```rust
@@ -95,10 +97,10 @@ rooftop! {
         fn build(
             count: i32 = 0,
         ) {
-            VStack(): vertical_stack {
-                Label(): count_label,
-                Button(): increment_btn,
-                Button(): decrement_btn,
+            VStack() {
+                Label(),
+                Button(),
+                Button(),
             }
         }
     }
@@ -113,12 +115,12 @@ rooftop! {
         fn build(
             count: i32 = 0,
         ) {
-            VStack(): vertical_stack {
+            VStack() {
                 Label(
                     text = bind( format!("Count: {}", bind.count).into() ),
-                ): count_label,
-                Button(): increment_btn,
-                Button(): decrement_btn,
+                ),
+                Button(),
+                Button(),
             }
         }
     }
@@ -136,12 +138,12 @@ rooftop! {
         fn build(
             count: i32 = 0,
         ) {
-            VStack(): vertical_stack {
+            VStack() {
                 Label(
                     text = bind( format!("Count: {}", bind.count).into() ),
-                ): count_label,
-                Button(text = "Increment"): increment_btn, // TODO: handle button press
-                Button(text = "Decrement"): decrement_btn,
+                ),
+                Button(text = "Increment"), // TODO: handle button press
+                Button(text = "Decrement"),
             }
         }
     }
@@ -155,15 +157,15 @@ rooftop! {
         fn build(
             count: i32 = 0,
         ) {
-            VStack(): vertical_stack {
+            VStack() {
                 Label(
                     text = bind( format!("Count: {}", bind.count).into() ),
-                ): count_label,
-                Button(text = "Increment"): increment_btn
+                ),
+                Button(text = "Increment")
                     @press {
                         widget.data.count += 1;
                     },
-                Button(text = "Decrement"): decrement_btn
+                Button(text = "Decrement")
                     @press {
                         widget.data.count -= 1;
                     },
@@ -280,16 +282,16 @@ rooftop! {
         fn build(
             count: i32 = 0,
         ) {
-            VStack(): vertical_stack {
+            VStack() {
                 Label(
                     text = bind( format!("Count: {}", bind.count).into() ),
-                ): count_label,
-                Button(text = "Increment"): increment_btn
+                ),
+                Button(text = "Increment")
                     @press {
                         widget.data.count += 1;
                         widget.event_queue.emit_owned(CounterEvent::Increment(widget.data.count));
                     },
-                Button(text = "Decrement"): decrement_btn
+                Button(text = "Decrement")
                     @press {
                         widget.data.count -= 1;
                         widget.event_queue.emit_owned(CounterEvent::Decrement(widget.data.count));
@@ -322,9 +324,9 @@ Now if someone wants to reuse our counter widget, then they can do so;
 rooftop! {
     struct CounterSpy: () {
         fn build() {
-            VStack(): vertical_stack {
-                Label(text = "Await further instructions agent.".to_string().into()): label,
-                Counter(count = 47): counter
+            VStack() {
+                Label(text = "Await further instructions agent.".to_string().into()),
+                Counter(count = 47)
                     @increment {
                         println!("Increment detected; count is now {}", event.0);
                     }
