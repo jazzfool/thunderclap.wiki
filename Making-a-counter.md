@@ -127,7 +127,7 @@ rooftop! {
 }
 ```
 
-In the UI frameworks mentioned above (Flutter, etc), they all have a function like our `build` function, except that they would call this function every single time a widget needs to visually update. Reui does things differently though. These widgets we're declaring inside `build` are persistent which means as long as our `Counter` is alive then these widgets are alive. The difference between this approach and the "non-persistent" approach is that data binding is now explicit. In Flutter, for example, you wouldn't have to care about binding like we do here because every time the state changes Flutter is going to create a new set of children using the new state (except it tries to optimize it using "diffing" which is distinctly less performant than the Reui approach).
+In the UI frameworks mentioned above (Flutter, etc), they all have a function like our `build` function, except that they would call this function every single time a widget needs to visually update. Thunderclap does things differently though. These widgets we're declaring inside `build` are persistent which means as long as our `Counter` is alive then these widgets are alive. The difference between this approach and the "non-persistent" approach is that data binding is now explicit. In Flutter, for example, you wouldn't have to care about binding like we do here because every time the state changes Flutter is going to create a new set of children using the new state (except it tries to optimize it using "diffing" which is distinctly less performant than the Thunderclap approach).
 
 So what does this have to do with anything? Well if you look at how we pass the `text` parameter to the label you can see that the value is wrapped in `bind()` inside of which we access the state by accessing fields of some variable named `bind`. The macro will now make sure that every time `bind.count` changes the value of `text` is also updated.
 
@@ -229,7 +229,7 @@ enum CounterEvent {
 }
 ```
 
-This is almost an acceptable event type, we just need to implement the cumbersome `Event` trait for it, but worry not because Reui has a derive macro for this exact purpose;
+This is almost an acceptable event type, we just need to implement the cumbersome `Event` trait for it, but worry not because Thunderclap has a derive macro for this exact purpose;
 ```rust
 #[derive(PipelineEvent, Debug, Clone, Copy, PartialEq, Eq, Hash)] // PipelineEvent only requires that Clone be implemented but it's a good idea to exhaustively implement traits on user-facing types.
 enum CounterEvent {
