@@ -130,7 +130,7 @@ rooftop! {
     struct ContainsCounter: () {
         fn build() {
             VStack() {
-                Counter(button_color = Color::BLUE), // buttons are blue.
+                Counter(button_color = Color::BLUE), // button color is blue.
                 Counter(), // button color falls back to theme.
             }
         }
