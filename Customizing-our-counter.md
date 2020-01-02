@@ -58,8 +58,6 @@ On the surface this works, but there are two major things wrong here;
 
 Expanding on #1, although the resulting behavior may be expected *for now*, if a user of our widget decided to change `button_color` mid-way through the program, nothing would happen. Even if the likelihood of this happening is low, we must still handle it.
 
-Also note how we access the theme. Recall that when we constructed `Counter` we inserted `..Counter::from_theme(theme)` so that any uninitialized fields are filled and then `.construct(theme, ..)` to create the actual widget. That `theme` variable we access is the same `theme` variable we pass into `from_theme` and `construct`.
-
 Let's fix #2 first;
 ```rust
 // ...
@@ -69,6 +67,8 @@ Let's fix #2 first;
         ) {
 // ...
 ```
+
+Note how we access the theme. Recall that when we constructed `Counter` we inserted `..Counter::from_theme(theme)` so that any uninitialized fields are filled and then `.construct(theme, ..)` to create the actual widget. That `theme` variable we access is the same `theme` variable we pass into `from_theme` and `construct`.
 
 We use the `control_outset` color because that's also the default background color used by the widgets.
 Now if we run it again then we'll get the same counter as we originally had. If we change themes here then the button color will stay consistent with the theme, which is good.
