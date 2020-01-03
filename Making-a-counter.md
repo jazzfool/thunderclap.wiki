@@ -70,7 +70,7 @@ rooftop! {
 }
 ```
 
-The syntax here quite clear cut:
+The syntax here is quite clear cut:
 ```rust
 Widget(parameters...) as name {}
 ```
