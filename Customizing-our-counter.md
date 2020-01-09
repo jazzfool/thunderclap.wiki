@@ -29,9 +29,9 @@ Widget(property=value)
 So let's apply this to our buttons, making them red:
 ```rust
 // ...
-                Button(text = "Increment", background = Color::new(1.0, 0.0, 0.0 1.0))
+                Button(text = "Increment", background = Color::new(1.0, 0.0, 0.0, 1.0))
 // ...
-                Button(text = "Decrement", background = Color::new(1.0, 0.0, 0.0 1.0))
+                Button(text = "Decrement", background = Color::new(1.0, 0.0, 0.0, 1.0))
 // ...
 ```
 
