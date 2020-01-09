@@ -140,13 +140,15 @@ rooftop! {
                 Label(
                     text = bind( format!("Count: {}", bind.count).into() ),
                 ),
-                Button(text = "Increment"), // TODO: handle button press
-                Button(text = "Decrement"),
+                Button(text = ui::txt("Increment")), // TODO: handle button press
+                Button(text = ui::txt("Decrement")),
             }
         }
     }
 }
 ```
+
+`ui::txt` isn't anything special here. It's equivalent to doing `"...".to_string().into()`; converting a `&str` to `String` to `DisplayText`.
 
 Next on the to-do list is handling button events. The syntax for this is wonderfully simple;
 ```rust
@@ -159,11 +161,11 @@ rooftop! {
                 Label(
                     text = bind( format!("Count: {}", bind.count).into() ),
                 ),
-                Button(text = "Increment")
+                Button(text = ui::txt("Increment"))
                     @press {
                         widget.data.count += 1;
                     },
-                Button(text = "Decrement")
+                Button(text = ui::txt("Decrement"))
                     @press {
                         widget.data.count -= 1;
                     },
@@ -227,11 +229,11 @@ enum CounterEvent {
 }
 ```
 
-This is an acceptable event type, however the underlying pipeline system can't map the variants to closures just yet. We just need to implement the cumbersome `Event` trait for it, but don't worry because Thunderclap has a derive macro for this exact purpose;
+This is an acceptable event type, however the underlying `verbgraph` system can't map the variants to closures just yet. We just need to implement the cumbersome `Event` trait for it, but don't worry because Thunderclap has a derive macro for this exact purpose;
 ```rust
-// PipelineEvent only requires that Clone be implemented but it's
+// Event only requires that Clone be implemented but it's
 // a good idea to exhaustively implement traits on user-facing types.
-#[derive(PipelineEvent, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Event, Debug, Clone, Copy, PartialEq, Eq, Hash)]
 enum CounterEvent {
     #[event_key(increment)]
     Increment(i32),
@@ -242,7 +244,7 @@ enum CounterEvent {
 
 `event_key` is just a "tag" for the possible variants of our event. Remember how we handled the button `press` event? Well from that we can infer that the button event looks most conservatively like this:
 ```rust
-#[derive(PipelineEvent, Clone)]
+#[derive(Event, Clone)]
 enum ButtonEvent {
     #[event_key(press)]
     SomeUnknownVariant(...), // we can't infer variant name as that isn't enforced to follow the event key.
@@ -261,7 +263,7 @@ impl Event for CounterEvent {
 }
 ```
 
-It also generates two methods directly, `unwrap_as_increment` and `unwrap_as_decrement`. Since the pipeline is doing the matching process at run-time, it means that it cannot statically match to get the inner data. However, if `Event` is implemented correctly, then we can be absolutely certain that the event is of a certain variant regardless, so those methods unwrap it into the variant's inner data as a tuple.
+It also generates two methods directly, `unwrap_as_increment` and `unwrap_as_decrement`. Since the `verbgraph` is doing the matching process at run-time, it means that it cannot statically match to get the inner data. However, if `Event` is implemented correctly, then we can be absolutely certain that the event is of a certain variant regardless, so those methods unwrap it into the variant's inner data as a tuple.
 
 Now that we have our event type we must modify our struct;
 ```rust
@@ -283,7 +285,7 @@ And now we must emit these events as appropriate:
 
 We're finished! Although this all may seem like a lot, it's under 50 lines in total;
 ```rust
-#[derive(PipelineEvent, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Event, Debug, Clone, Copy, PartialEq, Eq, Hash)]
 enum CounterEvent {
     #[event_key(increment)]
     Increment(i32),
@@ -300,12 +302,12 @@ rooftop! {
                 Label(
                     text = bind( format!("Count: {}", bind.count).into() ),
                 ),
-                Button(text = "Increment")
+                Button(text = ui::txt("Increment"))
                     @press {
                         widget.data.count += 1;
                         widget.event_queue.emit_owned(CounterEvent::Increment(widget.data.count));
                     },
-                Button(text = "Decrement")
+                Button(text = ui::txt("Decrement"))
                     @press {
                         widget.data.count -= 1;
                         widget.event_queue.emit_owned(CounterEvent::Decrement(widget.data.count));
@@ -339,7 +341,7 @@ rooftop! {
     struct CounterSpy: () {
         fn build() {
             VStack() {
-                Label(text = "Await further instructions agent.".to_string().into()),
+                Label(text = ui::txt("Await further instructions agent.")),
                 Counter(count = 47)
                     @increment {
                         println!("Increment detected; count is now {}", event.0);
