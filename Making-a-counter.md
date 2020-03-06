@@ -140,15 +140,13 @@ rooftop! {
                 Label(
                     text = bind( format!("Count: {}", bind.count).into() ),
                 ),
-                Button(text = ui::txt("Increment")), // TODO: handle button press
-                Button(text = ui::txt("Decrement")),
+                Button(text = "Increment".into()), // TODO: handle button press
+                Button(text = "Decrement".into()),
             }
         }
     }
 }
 ```
-
-`ui::txt` isn't anything special here. It's equivalent to doing `"...".to_string().into()`; converting a `&str` to `String` to `DisplayText`.
 
 Next on the to-do list is handling button events. The syntax for this is wonderfully simple;
 ```rust
@@ -161,11 +159,11 @@ rooftop! {
                 Label(
                     text = bind( format!("Count: {}", bind.count).into() ),
                 ),
-                Button(text = ui::txt("Increment"))
+                Button(text = "Increment".into())
                     @press {
                         widget.data.count += 1;
                     },
-                Button(text = ui::txt("Decrement"))
+                Button(text = "Decrement".into())
                     @press {
                         widget.data.count -= 1;
                     },
@@ -302,12 +300,12 @@ rooftop! {
                 Label(
                     text = bind( format!("Count: {}", bind.count).into() ),
                 ),
-                Button(text = ui::txt("Increment"))
+                Button(text = "Increment".into())
                     @press {
                         widget.data.count += 1;
                         widget.event_queue.emit_owned(CounterEvent::Increment(widget.data.count));
                     },
-                Button(text = ui::txt("Decrement"))
+                Button(text = "Decrement".into())
                     @press {
                         widget.data.count -= 1;
                         widget.event_queue.emit_owned(CounterEvent::Decrement(widget.data.count));
